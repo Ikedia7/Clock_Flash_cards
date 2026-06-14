@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>とけい学習フラッシュカード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #0061a4;
+      --primary-container: #d2e4f9;
+      --on-primary-container: #001d36;
+      --bg-gradient: linear-gradient(135deg, #eef4fc 0%, #d2e4f9 100%);
+      --sidebar-bg: rgba(255, 255, 255, 0.6);
+      --divider-color: rgba(0, 0, 0, 0.08);
+      --font-family: 'BIZ UDGothic', 'UD Digital Kyokasho Body', sans-serif;
+      
+      /* 🟢 答えボタン用：緑系グラデーション */
+      --btn-green-gradient: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+      --btn-green-shadow: rgba(46, 125, 50, 0.4);
+      /* 🔘 次へボタン用：グレー系グラデーション */
+      --btn-gray-gradient: linear-gradient(135deg, #616161 0%, #37474f 100%);
+      --btn-gray-shadow: rgba(55, 71, 79, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-gradient);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- ヘッダー --- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      background: rgba(238, 244, 252, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--divider-color);
+      z-index: 10;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary-color);
+      letter-spacing: 0.05em;
+    }
+
+    .header-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ヘッダー用ボタン（可変カプセル型デザイン） */
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 16px 0 6px;
+      background: linear-gradient(135deg, #0072c3 0%, #00528c 100%);
+      color: #ffffff !important;
+      font-weight: bold;
+      font-size: 15px;
+      border-radius: 50px;
+      box-shadow: 0 3px 10px rgba(0, 97, 164, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-header:hover {
+      background: linear-gradient(135deg, #0081dd 0%, #005da0 100%);
+      box-shadow: 0 4px 14px rgba(0, 97, 164, 0.35);
+      transform: scale(1.03);
+    }
+    .btn-header:active {
+      transform: scale(0.96);
+    }
+
+    .header-btn-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .question-icon-text {
+      color: #0061a4;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .gear-container {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      background: #0061a4;
+      border-radius: 50%;
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .btn-header:hover .gear-container {
+      transform: rotate(-90deg);
+    }
+    .gear-container::before {
+      content: "";
+      position: absolute;
+      top: -3px; left: -3px; right: -3px; bottom: -3px;
+      border: 3px dashed #0061a4;
+      border-radius: 50%;
+    }
+    .gear-container::after {
+      content: "";
+      position: absolute;
+      top: 5px; left: 5px; width: 6px; height: 6px;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    .header-btn-label {
+      white-space: nowrap;
+    }
+
+    /* --- メインコンテンツ --- */
+    .main-container {
+      flex: 1;
+      margin-top: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      padding-right: 88px;
+      width: 100%;
+      height: calc(100vh - 64px);
+      transition: all 0.3s ease;
+    }
+
+    .responsive-content-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+    }
+
+    .clock-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 68vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-text {
+      margin-top: 4px;
+      font-size: clamp(24px, 5vh, 46px);
+      font-weight: bold;
+      color: var(--primary-color);
+      text-align: center;
+      min-height: 12vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .question-text .sub-ans {
+      font-size: 0.8em;
+      color: #e65100;
+    }
+
+    /* --- ⏱️ 起動時アニメーション --- */
+    .opening-spin-hour {
+      animation: openHour 3.0s cubic-bezier(0.25, 1, 0.3, 1) forwards;
+    }
+    .opening-spin-min {
+      animation: openMin 3.0s cubic-bezier(0.25, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes openHour { from { transform: rotate(0deg); } to { transform: rotate(720deg); } }
+    @keyframes openMin { from { transform: rotate(0deg); } to { transform: rotate(8640deg); } }
+
+    /* --- 右側格納式サイドバー --- */
+    .sidebar {
+      position: fixed;
+      right: 0;
+      top: 64px;
+      height: calc(100vh - 64px);
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: -4px 0 24px rgba(0,0,0,0.04);
+      transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-x: hidden;
+    }
+
+    .sidebar.collapsed { width: 72px; align-items: center; }
+    .sidebar.expanded { width: 240px; padding: 0 16px; }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100%;
+      padding: 16px 0;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 0;
+      align-items: center;
+    }
+    .sidebar.expanded .menu-group { align-items: flex-start; }
+    .menu-group:not(:last-child) { border-bottom: 1px solid var(--divider-color); }
+
+    /* --- ボタン共通スタイル --- */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-family);
+      font-weight: bold;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s;
+      flex-shrink: 0;
+    }
+    .btn:hover { transform: scale(1.04); }
+    .btn:active { transform: scale(0.95); }
+
+    /* 👑 【大幅強化】答え・次へのメインアクションボタン用特殊スタイル */
+    .btn-main-action {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* 展開時は他のボタンより目立つよう、横いっぱいに広がり、中央寄せにする */
+    .sidebar.expanded .btn-main-action {
+      width: 100%;
+      height: 54px;
+      border-radius: 100px;
+      justify-content: center !important; /* 👈 文字を完全中央寄せ */
+      padding-left: 0 !important;
+      font-size: 19px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+    .sidebar.expanded .btn-main-action:hover {
+      transform: scale(1.03) translateY(-1px);
+    }
+
+    /* 輝きのアニメーション効果（常時ループで他より圧倒的に目立たせる） */
+    .btn-main-action::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -150%; width: 50%; height: 100%;
+      background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-25deg);
+      animation: shineLoop 4.5s infinite linear;
+    }
+    @keyframes shineLoop {
+      0% { left: -150%; }
+      15% { left: 150%; }
+      100% { left: 150%; }
+    }
+
+    /* 🟢 答えを待機しているときのカラー */
+    .btn-ans-green {
+      background: var(--btn-green-gradient) !important;
+      color: white !important;
+      box-shadow: 0 4px 14px var(--btn-green-shadow);
+    }
+    .btn-ans-green:hover {
+      box-shadow: 0 8px 20px var(--btn-green-shadow);
+    }
+
+    /* 🔘 次へを待機しているときのカラー */
+    .btn-ans-gray {
+      background: var(--btn-gray-gradient) !important;
+      color: white !important;
+      box-shadow: 0 4px 14px var(--btn-gray-shadow);
+    }
+    .btn-ans-gray:hover {
+      box-shadow: 0 8px 20px var(--btn-gray-shadow);
+    }
+
+    /* 通常のメニューグループボタン（比較して控えめにする） */
+    .btn-tonal {
+      background: linear-gradient(135deg, #f0f5fc 0%, #d8e6f7 100%);
+      color: var(--on-primary-container);
+      border-radius: 12px;
+    }
+
+    .menu-btn { width: 48px; height: 48px; font-size: 16px; }
+    
+    .sidebar.expanded .menu-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding-left: 20px;
+      border-radius: 100px;
+    }
+
+    .menu-btn.active {
+      background: linear-gradient(135deg, #0061a4 0%, #004a7c 100%) !important;
+      color: white !important;
+    }
+
+    .btn-icon { display: inline-block; font-weight: 900; }
+    .sidebar.expanded .btn-icon { display: none !important; }
+
+    .btn-label { display: none; white-space: nowrap; }
+    .sidebar.expanded .btn-label { display: inline; }
+
+    /* --- トグルスイッチ --- */
+    .switch-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .switch-container:hover { transform: scale(1.05); }
+    .switch-container:active { transform: scale(0.95); }
+
+    .sidebar.expanded .switch-container { width: 100%; justify-content: space-between; padding: 0 8px 0 16px; }
+
+    .switch-label { display: none; font-weight: bold; font-size: 14px; color: var(--on-primary-container); }
+    .sidebar.expanded .switch-label { display: inline; }
+
+    .switch-fallback-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, #f0f5fc 0%, #d8e6f7 100%);
+      display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--on-primary-container);
+    }
+    .switch-container.active .switch-fallback-icon { background: linear-gradient(135deg, #0061a4 0%, #004a7c 100%); color: white; }
+    .sidebar.expanded .switch-fallback-icon { display: none; }
+
+    .real-switch { display: none; position: relative; width: 52px; height: 32px; background: #ccc; border-radius: 16px; transition: background 0.2s; }
+    .sidebar.expanded .real-switch, .modal-window .real-switch { display: block; }
+    .real-switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; background: white; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .switch-container.active .real-switch { background: var(--primary-color); }
+    .switch-container.active .real-switch::after { transform: translateX(20px); }
+
+    .toggle-sidebar-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.04); color: var(--primary-color); font-size: 14px; border: 1px solid var(--divider-color);
+    }
+    .sidebar.expanded .toggle-sidebar-btn { width: 100%; border-radius: 100px; justify-content: flex-start; padding-left: 20px; gap: 12px; }
+
+    /* --- ポップアップ --- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.4); display: flex; align-items: center; justify-content: center;
+      z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal-window {
+      background: white; border-radius: 24px; padding: 24px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+      transform: scale(0);
+      transform-origin: calc(100vw - 40px) 32px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex; flex-direction: column; gap: 18px; width: 360px; max-width: 92vw;
+    }
+    .modal-overlay.open .modal-window { transform: scale(1); }
+    
+    #helpModal .modal-window { transform-origin: center center; width: 620px; max-width: 92vw; }
+
+    .modal-title { font-size: 18px; font-weight: bold; color: var(--primary-color); border-bottom: 2px solid var(--primary-container); padding-bottom: 8px; }
+    .modal-switch-item { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 6px 0; transition: transform 0.2s; }
+    .modal-switch-item:hover { transform: translateX(2px); }
+    .modal-switch-text { font-weight: bold; font-size: 15px; color: var(--on-primary-container); }
+    .mobile-only-switch { display: none; }
+
+    kbd {
+      display: inline-block; padding: 2px 8px; font-size: 13px; font-family: inherit; font-weight: bold; color: #333; background: #fafafa; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 3px 0 #bbb, 0 3px 4px rgba(0,0,0,0.12); bottom: 2px; position: relative; white-space: nowrap; margin: 0 3px;
+    }
+    kbd.space-key { padding: 2px 32px; }
+
+    /* --- マニュアルスタイル --- */
+    .help-tabs { display: flex; background: #eef4fc; padding: 4px; border-radius: 12px; gap: 4px; }
+    .tab-btn { flex: 1; padding: 10px; font-size: 14px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: all 0.2s; background: transparent; color: #555; }
+    .tab-btn.active { background: white; color: var(--primary-color); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    
+    .help-content { overflow-y: auto; font-size: 14px; color: #333; line-height: 1.6; display: flex; flex-direction: column; width: 100%; max-height: 50vh; padding-right: 4px; }
+    .help-pane { display: none; flex-direction: column; gap: 14px; width: 100%; }
+    .help-pane.active { display: flex; }
+    
+    .help-section { background: #f4f7fc; padding: 14px; border-radius: 12px; border-left: 4px solid var(--primary-color); }
+    .help-section h4 { color: var(--primary-color); margin-bottom: 6px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .help-content ul { padding-left: 18px; }
+    .help-content li { margin-bottom: 8px; }
+    
+    .level-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; background: white; }
+    .level-table th, .level-table td { border: 1px solid #d2e4f9; padding: 8px; text-align: left; }
+    .level-table th { background: #eef4fc; color: var(--primary-color); font-weight: bold; }
+
+    /* 🗺️ ツールチップベース（上下動的判定） */
+    .global-tooltip {
+      position: fixed; background: rgba(30, 30, 30, 0.95); color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; pointer-events: none; z-index: 99999; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; transition: opacity 0.15s ease;
+    }
+    .global-tooltip.visible { opacity: 1; }
+
+    /* --- スマートフォン用ボトムナビ --- */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 76px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); box-shadow: 0 -4px 16px rgba(0,0,0,0.06); border-top: 1px solid var(--divider-color); z-index: 100; padding: 0 16px; align-items: center; gap: 12px;
+    }
+    .bottom-nav-levels { display: flex; gap: 8px; flex: 1; }
+    .bottom-nav .menu-btn { flex: 1; height: 48px; border-radius: 14px; font-size: 16px; }
+    .bottom-nav #btnAnsMobile { width: 35%; height: 48px; border-radius: 14px; font-size: 16px; }
+
+    /* --- 📱 レスポンシブ制御 --- */
+    @media (max-width: 768px) {
+      .btn-header { width: 44px; padding: 0; justify-content: center; }
+      .header-btn-label { display: none; }
+      .title { font-size: 20px; }
+      header { padding: 0 12px; }
+      .sidebar { display: none !important; }
+      .bottom-nav { display: flex; }
+      .mobile-only-switch { display: flex; }
+      .btn-icon { display: inline-block !important; }
+      .main-container { padding: 4px; padding-right: 4px; padding-bottom: 80px; height: calc(100vh - 64px - 76px); }
+      .responsive-content-box { justify-content: center; }
+      .clock-box { max-height: 48vh; }
+      .question-text { margin-top: 8px; min-height: 10vh; font-size: clamp(20px, 4.5vh, 38px); }
+      .global-tooltip { display: none !important; }
+      .modal-window { transform-origin: calc(100vw - 32px) 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title" id="headerTitle">とけい学習</div>
+    <div class="header-buttons">
+      <button class="btn-header" id="btnHelp" data-tip="使い方を見る">
+        <div class="header-btn-circle"><span class="question-icon-text">？</span></div>
+        <span class="header-btn-label">使い方</span>
+      </button>
+
+      <button class="btn-header" id="btnHeaderSetting" data-tip="表示設定をひらく">
+        <div class="header-btn-circle"><div class="gear-container"></div></div>
+        <span class="header-btn-label">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main-container" id="mainContainer">
+    <div class="responsive-content-box">
+      <div class="clock-box" id="clockBox">
+        <svg id="clockSvg" width="100%" height="100%" viewBox="0 0 440 440"></svg>
+      </div>
+      <div class="question-text" id="questionText">
+        <div>ようこそ！</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar expanded" id="sidebar">
+    <div class="sidebar-menu">
+      <div class="menu-group">
+        <button class="btn btn-main-action btn-ans-green" id="btnAns" data-tip="こたえを表示">
+          <span class="btn-icon" id="btnAnsIcon">答</span>
+          <span class="btn-label" id="btnAnsLabel">こたえ</span>
+        </button>
+      </div>
+      <div class="menu-group">
+        <button class="btn btn-tonal menu-btn active" data-level="1" data-tip="レベル1：正時のみ">
+          <span class="btn-icon">1</span><span class="btn-label">レベル 1 (正時)</span>
+        </button>
+        <button class="btn btn-tonal menu-btn" data-level="2" data-tip="レベル2：30分のみ">
+          <span class="btn-icon">2</span><span class="btn-label">レベル 2 (30分)</span>
+        </button>
+        <button class="btn btn-tonal menu-btn" data-level="3" data-tip="レベル3：5分刻み">
+          <span class="btn-icon">3</span><span class="btn-label">レベル 3 (5分刻み)</span>
+        </button>
+        <button class="btn btn-tonal menu-btn" data-level="4" data-tip="レベル4：1分刻み">
+          <span class="btn-icon">4</span><span class="btn-label">レベル 4 (1分刻み)</span>
+        </button>
+      </div>
+      
+      <div class="menu-group" id="pcSettingGroup">
+        <div class="switch-container" id="pcSwitchLang" data-tip="ひらがな / 漢字 切り替え">
+          <span class="switch-label">漢字表記</span>
+          <div class="switch-fallback-icon">漢</div>
+          <div class="real-switch"></div>
+        </div>
+        <div class="switch-container active" id="pcSwitchZero" data-tip="00分表示の切り替え">
+          <span class="switch-label">00分 表示</span>
+          <div class="switch-fallback-icon">00</div>
+          <div class="real-switch"></div>
+        </div>
+        <div class="switch-container" id="pcSwitch24h" data-tip="答えに24時間表記を縦並びで追加">
+          <span class="switch-label">24時間 表記</span>
+          <div class="switch-fallback-icon">24</div>
+          <div class="real-switch"></div>
+        </div>
+      </div>
+
+      <div class="menu-group" style="margin-top: auto; padding-bottom: 0; border-bottom: none;">
+        <button class="btn toggle-sidebar-btn" id="btnToggleSidebar" data-tip="メニューを閉じる">
+          <span id="toggleIcon">▶</span><span class="btn-label" id="toggleLabel">メニューを閉じる</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-levels">
+      <button class="btn btn-tonal menu-btn active" data-level="1">1</button>
+      <button class="btn btn-tonal menu-btn" data-level="2">2</button>
+      <button class="btn btn-tonal menu-btn" data-level="3">3</button>
+      <button class="btn btn-tonal menu-btn" data-level="4">4</button>
+    </div>
+    <button class="btn btn-ans-green" id="btnAnsMobile">こたえ</button>
+  </div>
+
+  <div class="modal-overlay" id="settingModal">
+    <div class="modal-window">
+      <div class="modal-title" id="settingModalTitle">とけいの表示オプション</div>
+      
+      <div class="modal-switch-item mobile-only-switch" id="modalSwitchLang">
+        <span class="modal-switch-text" id="modalLangText">漢字表記にする</span>
+        <div class="switch-container" id="mobileSwitchLang"><div class="real-switch"></div></div>
+      </div>
+      <div class="modal-switch-item mobile-only-switch" id="modalSwitchZero">
+        <span class="modal-switch-text" id="modalZeroText">00分 を表示する</span>
+        <div class="switch-container active" id="mobileSwitchZero"><div class="real-switch"></div></div>
+      </div>
+      <div class="modal-switch-item mobile-only-switch" id="modalSwitch24hAns">
+        <span class="modal-switch-text" id="modal24hAnsText">答えに24時間表記を併記</span>
+        <div class="switch-container" id="mobileSwitch24hAns"><div class="real-switch"></div></div>
+      </div>
+      <div class="modal-switch-item" id="modalSwitchAnimateNext">
+        <span class="modal-switch-text" id="modalAnimateNextText">問題切り替え時のアニメーション</span>
+        <div class="switch-container active" id="switchAnimateNext"><div class="real-switch"></div></div>
+      </div>
+      <div class="modal-switch-item" id="modalSwitch24hVisual">
+        <span class="modal-switch-text">内側に 13〜24時 を表示</span>
+        <div class="switch-container" id="switch24hVisual"><div class="real-switch"></div></div>
+      </div>
+      <div class="modal-switch-item" id="modalSwitchOuterMin">
+        <span class="modal-switch-text">外側に 5分刻み(分) を表示</span>
+        <div class="switch-container" id="switchOuterMin"><div class="real-switch"></div></div>
+      </div>
+      
+      <button class="btn btn-ans-green" id="btnModalClose" style="height: 44px; border-radius: 100px; margin-top: 6px; width:100%;">設定を閉じる</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-window">
+      <div class="help-tabs">
+        <button class="tab-btn active" id="tabChild">おこさま向け</button>
+        <button class="tab-btn" id="tabTeacher">せんせい・ほごしゃ向け</button>
+      </div>
+      <div class="help-content">
+        <div class="help-pane active" id="paneChild">
+          <div class="help-section">
+            <h4>⏰ なにする アプリ？</h4>
+            <p>時計の はり を ぐるぐる まわしたり、クイズ に こたえたり して、じかん の よみかた を たのしく れんしゅう する アプリ です！</p>
+          </div>
+          <div class="help-section">
+            <h4>👉 あそびかた</h4>
+            <ul>
+              <li><strong>【クイズに ちょうせん！】</strong><br>とけい を みて なんじ なんぷん か わかったら、画面の<strong>「こたえ」</strong>ボタン を おしてね！<br>⭐ パソコン の ひとは、キーボード の <kbd class="space-key">Space</kbd> キー を おすだけでも こたえ が みられるよ！</li>
+              <li><strong>【つぎの もんだい へ】</strong><br>こたえ を みたあとに、もういちどボタンをおすと、あたらしい もんだい に なるよ！</li>
+              <li><strong>【はり を うごかしてみよう】</strong><br>時計の はり（赤や青い部分）を ゆび や マウス で つかんで ぐるぐる まわすことも できるよ！</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="help-pane" id="paneTeacher">
+          <div class="help-section">
+            <h4>🧭 このアプリについて</h4>
+            <p>子どもたちがアナログ時計の読み方を自主的にステップアップ学習したり、自由に針を動かして「時間の進み方（連動性）」を直感的に理解するためのデジタル知育カードです。</p>
+          </div>
+          <div class="help-section">
+            <h4>📊 各レベルの出題ルール</h4>
+            <table class="level-table">
+              <thead>
+                <tr><th>レベル</th><th>出題される時間</th><th>対象ステップ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>レベル 1</b></td><td>◯時ちょうど（正時）のみ</td><td>初めて時計に触れる段階</td></tr>
+                <tr><td><b>レベル 2</b></td><td>◯時30分（半）のみ</td><td>「半分」の感覚をつかむ段階</td></tr>
+                <tr><td><b>レベル 3</b></td><td>5分刻み（5分、10分、15分...）</td><td>長い針の読み方を覚える段階</td></tr>
+                <tr><td><b>レベル 4</b></td><td>1分刻み（すべての時間）</td><td>完璧な時計の読み方の仕上げ</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="help-section">
+            <h4>💡 学習サポートのヒント</h4>
+            <p>画面右上の「歯車マーク」から、文字盤の外側に「05、10...」といった分のヒント数字を出したり、午後の読み方に便利な「13〜24時」の文字を内側に表示させることができます。お子様の習熟度に合わせてオン/オフを切り替えてご活用ください。</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-ans-green" id="btnHelpClose" style="height: 44px; border-radius: 100px; margin-top: 6px; width:100%;">閉じる</button>
+    </div>
+  </div>
+
+  <div id="globalTooltip" class="global-tooltip"></div>
+
+  <script>
+    // --- 状態管理 ---
+    let currentLevel = 1;
+    let currentHour = 12;
+    let currentMinute = 0;
+    let isShowingAnswer = false;
+    let useKanji = false;
+    let showZeroMinutes = true;
+    let show24hAns = false;
+    let show24hVisual = false;
+    let showOuterMin = false;
+    let animateNext = true;
+    
+    let isDragging = false;
+    let activeHand = null;
+    let lastMinAngle = 0;
+    let isOpeningAnimation = true;
+    let isTransitioning = false;
+
+    // --- DOM要素 ---
+    const sidebar = document.getElementById('sidebar');
+    const btnToggleSidebar = document.getElementById('btnToggleSidebar');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const questionText = document.getElementById('questionText');
+    const headerTitle = document.getElementById('headerTitle');
+    const btnAns = document.getElementById('btnAns');
+    const btnAnsIcon = document.getElementById('btnAnsIcon');
+    const btnAnsLabel = document.getElementById('btnAnsLabel');
+    const btnAnsMobile = document.getElementById('btnAnsMobile');
+    
+    const pcSwitchLang = document.getElementById('pcSwitchLang');
+    const pcSwitchZero = document.getElementById('pcSwitchZero');
+    const pcSwitch24h = document.getElementById('pcSwitch24h');
+    const mobileSwitchLang = document.getElementById('mobileSwitchLang');
+    const mobileSwitchZero = document.getElementById('mobileSwitchZero');
+    const mobileSwitch24hAns = document.getElementById('mobileSwitch24hAns');
+    const switchAnimateNext = document.getElementById('switchAnimateNext');
+    const switch24hVisual = document.getElementById('switch24hVisual');
+    const switchOuterMin = document.getElementById('switchOuterMin');
+    
+    const btnHeaderSetting = document.getElementById('btnHeaderSetting');
+    const settingModal = document.getElementById('settingModal');
+    const btnModalClose = document.getElementById('btnModalClose');
+    
+    const btnHelp = document.getElementById('btnHelp');
+    const helpModal = document.getElementById('helpModal');
+    const btnHelpClose = document.getElementById('btnHelpClose');
+    const tabChild = document.getElementById('tabChild');
+    const tabTeacher = document.getElementById('tabTeacher');
+    const paneChild = document.getElementById('paneChild');
+    const paneTeacher = document.getElementById('paneTeacher');
+
+    const svg = document.getElementById('clockSvg');
+    const tooltip = document.getElementById('globalTooltip');
+
+    // --- 🗺️ ツールチップ配置イベント (上下動的制御) ---
+    function initTooltipEvents() {
+      document.querySelectorAll('[data-tip]').forEach(element => {
+        element.addEventListener('mouseenter', () => {
+          if (window.innerWidth <= 768) return;
+          tooltip.textContent = element.getAttribute('data-tip');
+          tooltip.classList.add('visible');
+          positionTooltip(element);
+        });
+        element.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+      });
+    }
+
+    function positionTooltip(target) {
+      const rect = target.getBoundingClientRect();
+      const tooltipWidth = tooltip.offsetWidth;
+      const tooltipHeight = tooltip.offsetHeight;
+      
+      let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+      let top = rect.bottom + 8;
+      
+      if (top + tooltipHeight > window.innerHeight) {
+        top = rect.top - tooltipHeight - 8;
+      }
+      
+      if (left < 4) left = 4;
+      if (left + tooltipWidth > window.innerWidth - 4) {
+        left = window.innerWidth - tooltipWidth - 4;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    // --- サイドバー開閉 ---
+    function setSidebarState(expand) {
+      if (expand) {
+        sidebar.classList.remove('collapsed');
+        sidebar.classList.add('expanded');
+        toggleIcon.textContent = '▶';
+      } else {
+        sidebar.classList.remove('expanded');
+        sidebar.classList.add('collapsed');
+        toggleIcon.textContent = '◀';
+      }
+    }
+    btnToggleSidebar.addEventListener('click', () => setSidebarState(sidebar.classList.contains('collapsed')));
+
+    // --- 設定画面 ---
+    btnHeaderSetting.addEventListener('click', () => settingModal.classList.add('open'));
+    function closeSettingModal() { settingModal.classList.remove('open'); }
+    btnModalClose.addEventListener('click', closeSettingModal);
+
+    // --- 表示スイッチ連動 ---
+    function syncLanguageDisplay() {
+      useKanji = !useKanji;
+      pcSwitchLang.classList.toggle('active', useKanji);
+      mobileSwitchLang.classList.toggle('active', useKanji);
+      headerTitle.textContent = useKanji ? "時計学習" : "とけい学習";
+      updateDisplay();
+    }
+    pcSwitchLang.addEventListener('click', syncLanguageDisplay);
+    document.getElementById('modalSwitchLang').addEventListener('click', syncLanguageDisplay);
+
+    function syncZeroMinutesDisplay() {
+      showZeroMinutes = !showZeroMinutes;
+      pcSwitchZero.classList.toggle('active', showZeroMinutes);
+      mobileSwitchZero.classList.toggle('active', showZeroMinutes);
+      updateDisplay();
+    }
+    pcSwitchZero.addEventListener('click', syncZeroMinutesDisplay);
+    document.getElementById('modalSwitchZero').addEventListener('click', syncZeroMinutesDisplay);
+
+    function sync24hAnsDisplay() {
+      show24hAns = !show24hAns;
+      pcSwitch24h.classList.toggle('active', show24hAns);
+      mobileSwitch24hAns.classList.toggle('active', show24hAns);
+      updateDisplay();
+    }
+    pcSwitch24h.addEventListener('click', sync24hAnsDisplay);
+    document.getElementById('modalSwitch24hAns').addEventListener('click', sync24hAnsDisplay);
+
+    document.getElementById('modalSwitchAnimateNext').addEventListener('click', () => {
+      animateNext = !animateNext;
+      switchAnimateNext.classList.toggle('active', animateNext);
+    });
+    document.getElementById('modalSwitch24hVisual').addEventListener('click', () => {
+      show24hVisual = !show24hVisual;
+      switch24hVisual.classList.toggle('active', show24hVisual);
+      setupClockVisuals();
+      renderClockHands();
+    });
+    document.getElementById('modalSwitchOuterMin').addEventListener('click', () => {
+      showOuterMin = !showOuterMin;
+      switchOuterMin.classList.toggle('active', showOuterMin);
+      setupClockVisuals();
+      renderClockHands();
+    });
+
+    // --- 使い方モーダル＆タブ切り替え ---
+    btnHelp.addEventListener('click', () => helpModal.classList.add('open'));
+    btnHelpClose.addEventListener('click', () => helpModal.classList.remove('open'));
+
+    tabChild.addEventListener('click', () => {
+      tabChild.classList.add('active');
+      tabTeacher.classList.remove('active');
+      paneChild.classList.add('active');
+      paneTeacher.classList.remove('active');
+    });
+
+    tabTeacher.addEventListener('click', () => {
+      tabTeacher.classList.add('active');
+      tabChild.classList.remove('active');
+      paneTeacher.classList.add('active');
+      paneChild.classList.remove('active');
+    });
+
+    // --- レベル変更 ---
+    function changeLevel(level) {
+      if (isOpeningAnimation) return;
+      currentLevel = level;
+      document.querySelectorAll('[data-level]').forEach(b => {
+        b.classList.toggle('active', parseInt(b.getAttribute('data-level')) === level);
+      });
+      nextQuestion();
+    }
+    document.querySelectorAll('[data-level]').forEach(btn => {
+      btn.addEventListener('click', (e) => changeLevel(parseInt(e.currentTarget.getAttribute('data-level'))));
+    });
+
+    // --- 出題システム ---
+    function nextQuestion() {
+      if (isOpeningAnimation || isTransitioning) return;
+
+      isShowingAnswer = false;
+      let nextHour = Math.floor(Math.random() * 12) + 1;
+      let nextMinute = 0;
+      if (currentLevel === 1) nextMinute = 0;
+      else if (currentLevel === 2) nextMinute = 30;
+      else if (currentLevel === 3) nextMinute = Math.floor(Math.random() * 12) * 5;
+      else nextMinute = Math.floor(Math.random() * 60);
+
+      if (animateNext) {
+        animateClockTransition(nextHour, nextMinute);
+      } else {
+        currentHour = nextHour;
+        currentMinute = nextMinute;
+        updateDisplay();
+      }
+    }
+
+    function animateClockTransition(targetHour, targetMinute) {
+      isTransitioning = true;
+      const duration = 900;
+      const startTime = performance.now();
+
+      const startTotalMinutes = (currentHour % 12) * 60 + currentMinute;
+      let targetTotalMinutes = (targetHour % 12) * 60 + targetMinute;
+
+      if (targetTotalMinutes <= startTotalMinutes) {
+        targetTotalMinutes += 12 * 60;
+      }
+
+      const defaultText = useKanji ? '何時 何分？' : 'なんじ なんぷん？';
+      questionText.innerHTML = `<div>${defaultText}</div>`;
+
+      // 問題切り替え開始時にボタンの表示を初期状態に戻す
+      setAnswerButtonState(false);
+
+      const cx = 220; const cy = 220;
+      const hGroup = document.getElementById('hourHandGroup');
+      const mGroup = document.getElementById('minHandGroup');
+
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        
+        const easeInOutQuint = progress < 0.5 
+          ? 16 * Math.pow(progress, 5) 
+          : 1 - Math.pow(-2 * progress + 2, 5) / 2;
+
+        const currentTotal = startTotalMinutes + (targetTotalMinutes - startTotalMinutes) * easeInOutQuint;
+
+        const currentMinAngle = (currentTotal % 60) * 6;
+        const currentHourAngle = (currentTotal / 60) * 30;
+
+        if (hGroup) hGroup.setAttribute('transform', `rotate(${currentHourAngle} ${cx} ${cy})`);
+        if (mGroup) mGroup.setAttribute('transform', `rotate(${currentMinAngle} ${cx} ${cy})`);
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          currentHour = targetHour;
+          currentMinute = targetMinute;
+          isTransitioning = false;
+          updateDisplay();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // 🎨 【機能拡張】配色・テキスト・格納時のアイコンを連動制御
+    function setAnswerButtonState(showNextState) {
+      if (showNextState) {
+        // 次の問題を待つ状態 🔘 グレーに変化
+        btnAns.classList.remove('btn-ans-green');
+        btnAns.classList.add('btn-ans-gray');
+        btnAnsMobile.classList.remove('btn-ans-green');
+        btnAnsMobile.classList.add('btn-ans-gray');
+        
+        btnAnsIcon.textContent = '次'; // 👈 【修正】格納時のアイコンを「次」に変更
+        btnAnsLabel.textContent = useKanji ? '次の問題' : 'つぎのもんだい';
+        btnAnsMobile.textContent = 'つぎへ';
+        btnAns.setAttribute('data-tip', '新しいもんだいにする');
+      } else {
+        // 答えを待つ状態 🟢 緑に変化
+        btnAns.classList.remove('btn-ans-gray');
+        btnAns.classList.add('btn-ans-green');
+        btnAnsMobile.classList.remove('btn-ans-gray');
+        btnAnsMobile.classList.add('btn-ans-green');
+        
+        btnAnsIcon.textContent = '答'; // 格納時のアイコンを「答」に変更
+        btnAnsLabel.textContent = useKanji ? '答え' : 'こたえ';
+        btnAnsMobile.textContent = 'こたえ';
+        btnAns.setAttribute('data-tip', 'こたえを表示');
+      }
+    }
+
+    function showAnswer() {
+      if (isOpeningAnimation || isTransitioning) return;
+      isShowingAnswer = true;
+      
+      setAnswerButtonState(true); // 🔘 グレー(次へ)状態へ移行
+
+      let minStr = '';
+      if (currentMinute === 0) {
+        minStr = showZeroMinutes ? (useKanji ? '00分' : '00ぷん') : '';
+      } else {
+        const punList = [0, 1, 3, 4, 6, 8, 10, 30, 40, 50];
+        const isPun = punList.includes(currentMinute % 10) || (currentMinute >= 10 && currentMinute < 20 && currentMinute % 10 === 0);
+        const unit = useKanji ? '分' : (isPun ? 'ぷん' : 'ふん');
+        minStr = `${currentMinute}${unit}`;
+      }
+      const hrUnit = useKanji ? '時' : 'じ';
+      
+      if (show24hAns) {
+        questionText.innerHTML = `
+          <div>${currentHour}${hrUnit} ${minStr}</div>
+          <div class="sub-ans">${currentHour + 12}${hrUnit} ${minStr}</div>
+        `;
+      } else {
+        questionText.innerHTML = `<div>${currentHour}${hrUnit} ${minStr}</div>`;
+      }
+    }
+
+    function updateDisplay() {
+      if (isOpeningAnimation || isTransitioning) return;
+      if (isShowingAnswer) {
+        showAnswer();
+      } else {
+        questionText.innerHTML = `<div>${useKanji ? '何時 何分？' : 'なんじ なんぷん？'}</div>`;
+        setAnswerButtonState(false); // 🟢 緑(こたえ)状態へ移行
+      }
+      renderClockHands();
+    }
+
+    function handleAnswerClick() {
+      if (isOpeningAnimation || isTransitioning) return;
+      if (!isShowingAnswer) showAnswer();
+      else nextQuestion();
+    }
+    btnAns.addEventListener('click', handleAnswerClick);
+    btnAnsMobile.addEventListener('click', handleAnswerClick);
+
+    window.addEventListener('keydown', (e) => {
+      if (isOpeningAnimation || isTransitioning) return;
+      if (e.code === 'Space') { e.preventDefault(); handleAnswerClick(); }
+      else if (['1','2','3','4'].includes(e.key)) changeLevel(parseInt(e.key));
+    });
+
+    // --- 時計盤面生成システム ---
+    function setupClockVisuals() {
+      svg.innerHTML = '';
+      const cx = 220; const cy = 220;
+      
+      const face = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      face.setAttribute('cx', cx.toString()); face.setAttribute('cy', cy.toString()); face.setAttribute('r', '170');
+      face.setAttribute('fill', '#ffffff'); face.setAttribute('stroke', '#333333'); face.setAttribute('stroke-width', '6');
+      svg.appendChild(face);
+
+      for (let i = 0; i < 60; i++) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        const angle = i * 6; const rad = (angle * Math.PI) / 180;
+        const isHour = i % 5 === 0;
+        const rStart = isHour ? 148 : 156; const rEnd = 166;
+        line.setAttribute('x1', (cx + rStart * Math.sin(rad)).toString());
+        line.setAttribute('y1', (cy - rStart * Math.cos(rad)).toString());
+        line.setAttribute('x2', (cx + rEnd * Math.sin(rad)).toString());
+        line.setAttribute('y2', (cy - rEnd * Math.cos(rad)).toString());
+        line.setAttribute('stroke', '#111111'); line.setAttribute('stroke-width', isHour ? '4' : '2');
+        svg.appendChild(line);
+      }
+
+      for (let i = 1; i <= 12; i++) {
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        const angle = i * 30; const rad = (angle * Math.PI) / 180; const r = 120;
+        text.setAttribute('x', (cx + r * Math.sin(rad)).toString());
+        text.setAttribute('y', (cy - r * Math.cos(rad) + 12).toString());
+        text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '34');
+        text.setAttribute('font-weight', '900'); text.setAttribute('fill', '#222222');
+        text.textContent = i.toString();
+        svg.appendChild(text);
+      }
+
+      if (show24hVisual) {
+        for (let i = 1; i <= 12; i++) {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          const angle = i * 30; const rad = (angle * Math.PI) / 180; const r = 85;
+          text.setAttribute('x', (cx + r * Math.sin(rad)).toString());
+          text.setAttribute('y', (cy - r * Math.cos(rad) + 6).toString());
+          text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '18');
+          text.setAttribute('font-weight', 'bold'); text.setAttribute('fill', '#e65100');
+          text.textContent = (i + 12).toString();
+          svg.appendChild(text);
+        }
+      }
+
+      if (showOuterMin) {
+        for (let i = 0; i < 12; i++) {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          const angle = i * 30; const rad = (angle * Math.PI) / 180; const r = 196;
+          text.setAttribute('x', (cx + r * Math.sin(rad)).toString());
+          text.setAttribute('y', (cy - r * Math.cos(rad) + 6).toString());
+          text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '16');
+          text.setAttribute('font-weight', 'bold'); text.setAttribute('fill', '#0061a4');
+          text.textContent = (i * 5).toString().padStart(2, '0');
+          svg.appendChild(text);
+        }
+      }
+
+      const hourAnimWrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const minAnimWrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      
+      hourAnimWrapper.style.transformOrigin = `${cx}px ${cy}px`;
+      minAnimWrapper.style.transformOrigin = `${cx}px ${cy}px`;
+
+      if (isOpeningAnimation) {
+        hourAnimWrapper.classList.add('opening-spin-hour');
+        minAnimWrapper.classList.add('opening-spin-min');
+      }
+
+      const hourGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      hourGroup.id = 'hourHandGroup'; hourGroup.style.cursor = 'pointer';
+      hourGroup.innerHTML = `
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 85}" stroke="#d32f2f" stroke-width="12" stroke-linecap="square"/>
+        <polygon points="${cx},${cy - 110} ${cx - 14},${cy - 83} ${cx + 14},${cy - 83}" fill="#d32f2f" />
+        <circle cx="${cx}" cy="${cy}" r="14" fill="#d32f2f"/>
+      `;
+      
+      const minGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      minGroup.id = 'minHandGroup'; minGroup.style.cursor = 'pointer';
+      minGroup.innerHTML = `
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 135}" stroke="#0061a4" stroke-width="8" stroke-linecap="square"/>
+        <polygon points="${cx},${cy - 160} ${cx - 10},${cy - 133} ${cx + 10},${cy - 133}" fill="#0061a4" />
+        <circle cx="${cx}" cy="${cy}" r="8" fill="#222"/>
+      `;
+
+      hourAnimWrapper.appendChild(hourGroup);
+      minAnimWrapper.appendChild(minGroup);
+      svg.appendChild(hourAnimWrapper);
+      svg.appendChild(minAnimWrapper);
+
+      hourGroup.addEventListener('mousedown', (e) => startDrag(e, 'hour'));
+      minGroup.addEventListener('mousedown', (e) => startDrag(e, 'min'));
+      hourGroup.addEventListener('touchstart', (e) => startDrag(e, 'hour'));
+      minGroup.addEventListener('touchstart', (e) => startDrag(e, 'min'));
+    }
+
+    // --- 針の描画更新 ---
+    function renderClockHands() {
+      if (isOpeningAnimation || isTransitioning) return;
+      const cx = 220; const cy = 220;
+      const minAngle = currentMinute * 6;
+      const hourAngle = (currentHour % 12) * 30 + currentMinute * 0.5;
+      document.getElementById('hourHandGroup')?.setAttribute('transform', `rotate(${hourAngle} ${cx} ${cy})`);
+      document.getElementById('minHandGroup')?.setAttribute('transform', `rotate(${minAngle} ${cx} ${cy})`);
+    }
+
+    // --- ドラッグ制御 ---
+    function startDrag(e, hand) {
+      if (isOpeningAnimation || isTransitioning) return;
+      e.preventDefault();
+      isDragging = true; activeHand = hand;
+      if (isShowingAnswer) {
+        isShowingAnswer = false;
+        setAnswerButtonState(false);
+      }
+      if (hand === 'min') lastMinAngle = currentMinute * 6;
+
+      window.addEventListener('mousemove', dragMove);
+      window.addEventListener('mouseup', endDrag);
+      window.addEventListener('touchmove', dragMove, { passive: false });
+      window.addEventListener('touchend', endDrag);
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      if (e.cancelable) e.preventDefault();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      
+      let angleDeg = (Math.atan2(clientX - cx, cy - clientY) * 180) / Math.PI;
+      if (angleDeg < 0) angleDeg += 360;
+
+      if (activeHand === 'min') {
+        let newMin = Math.round(angleDeg / 6) % 60;
+        let angleDiff = (newMin * 6) - lastMinAngle;
+        if (angleDiff < -180) { currentHour = (currentHour % 12) + 1; }
+        else if (angleDiff > 180) { currentHour = currentHour - 1 < 1 ? 12 : currentHour - 1; }
+        currentMinute = newMin;
+        lastMinAngle = newMin * 6;
+        updateDisplay();
+      } else if (activeHand === 'hour') {
+        let hourProgress = angleDeg / 30;
+        let h = Math.floor(hourProgress);
+        currentHour = h === 0 ? 12 : h;
+        currentMinute = Math.floor((hourProgress % 1) * 60);
+        updateDisplay();
+      }
+    }
+
+    function endDrag() {
+      isDragging = false; activeHand = null;
+      window.removeEventListener('mousemove', dragMove);
+      window.removeEventListener('mouseup', endDrag);
+      window.removeEventListener('touchmove', dragMove);
+      window.removeEventListener('touchend', endDrag);
+    }
+
+    // --- アプリ初期化 ---
+    setSidebarState(true);
+    setupClockVisuals();
+    initTooltipEvents();
+
+    setTimeout(() => {
+      const wrappers = svg.querySelectorAll('.opening-spin-hour, .opening-spin-min');
+      wrappers.forEach(w => {
+        w.classList.remove('opening-spin-hour', 'opening-spin-min');
+        w.style.transform = '';
+      });
+      
+      isOpeningAnimation = false;
+      currentHour = 12;
+      currentMinute = 0;
+      
+      updateDisplay();
+    }, 3000);
+
+    window.addEventListener('resize', () => {
+      if (isOpeningAnimation) return;
+      setupClockVisuals();
+      renderClockHands();
+    });
+  </script>
+</body>
+</html>
