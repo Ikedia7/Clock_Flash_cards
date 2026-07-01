@@ -1370,24 +1370,6 @@
         mainContainer.style.paddingBottom = reservedBottom + 'px';
         mainContainer.style.paddingRight = reservedRight + 'px';
       }
-      
-      // 4. 六等分線の描画 (ヘッダーと下部ナビを除く領域 available を6等分)
-      const sixGrid = document.getElementById('sixGrid');
-      if (sixGrid) {
-        sixGrid.style.top = headerRect.bottom + 'px';
-        sixGrid.style.height = available + 'px';
-        sixGrid.innerHTML = '';
-        for (let i = 1; i <= 5; i++) {
-          const line = document.createElement('div');
-          line.style.position = 'absolute';
-          line.style.top = (available * i / 6) + 'px';
-          line.style.left = '0';
-          line.style.width = '100%';
-          line.style.height = '1px';
-          line.style.borderTop = '2px dashed rgba(0, 97, 164, 0.28)'; // 視認性の良いダッシュ破線
-          sixGrid.appendChild(line);
-        }
-      }
     }
 
     let hasInitialized = false;
@@ -1469,6 +1451,5 @@
       positionQuestionText();
     });
   </script>
-  <div id="sixGrid" style="position: fixed; left: 0; width: 100%; pointer-events: none; z-index: 2;"></div>
 </body>
 </html>
