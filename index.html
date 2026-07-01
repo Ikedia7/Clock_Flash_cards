@@ -17,6 +17,7 @@
       --sidebar-bg: rgba(255, 255, 255, 0.6);
       --divider-color: rgba(0, 0, 0, 0.08);
       --font-family: 'BIZ UDGothic', 'UD Digital Kyokasho Body', sans-serif;
+      --extra-clock: 38px; /* 約1cm 分（スクリーン密度依存）：時計を大きくする余剰 */
       
       /* 🟢 答えボタン用：緑系グラデーション */
       --btn-green-gradient: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
@@ -147,68 +148,100 @@
 
     /* --- メインコンテンツ --- */
     .main-container {
+      position: fixed;
+      inset: 0;
       flex: 1;
-      margin-top: 64px;
+      margin-top: 0; /* margin-topを0にしてJSでヘッダーとの位置を正確に制御 */
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 8px;
-      padding-right: 88px;
+      justify-content: flex-start;
+      padding: 0;
+      padding-right: 240px; /* sidebar.expanded の幅に合わせる */
       width: 100%;
-      height: calc(100vh - 64px);
-      transition: all 0.3s ease;
+      height: 100vh;
+      box-sizing: border-box;
+      transition: none;
     }
 
     .responsive-content-box {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       width: 100%;
-      max-width: 520px;
+      max-width: none;
+      flex: 1;
       height: 100%;
+      min-height: 0;
+      position: relative;
+    }
+    body:not(.app-ready) .responsive-content-box {
+      visibility: hidden;
     }
 
     .clock-box {
+      position: absolute;
+      left: 0;
+      top: 0;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 68vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0;
+      flex: 0 0 auto;
+      margin-bottom: 0;
+      height: auto; /* 高さを中のSVGに合わせる */
+      min-height: 120px;
+      max-height: calc(100vh - 64px);
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #clockSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      display: block;
+      margin-top: 0;
     }
 
     .question-text {
-      margin-top: 4px;
-      font-size: clamp(24px, 5vh, 46px);
-      font-weight: bold;
-      color: var(--primary-color);
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      margin-top: 0;
+      font-weight: 900;
+      color: #0b2233;
       text-align: center;
-      min-height: 12vh;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 2px;
+      gap: 6px;
       line-height: 1.1;
-      white-space: nowrap;
+      white-space: normal;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+      padding: 4px 12px; /* パディングを狭めて領域内に収まりやすくする */
+      width: 100%;
+      box-sizing: border-box;
+      flex: 0 0 auto;
+      z-index: 5;
+      margin-bottom: 0;
+      overflow: hidden; /* 文字のはみ出しを確実に防止 */
+      border: 3px solid rgba(0,120,255,0.7);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85); /* 半透明の白背景で視認性を確保 */
+      backdrop-filter: blur(8px);
     }
     .question-text .sub-ans {
-      font-size: 0.8em;
+      font-size: 0.9em;
       color: #e65100;
+      font-weight: 800;
     }
 
-    /* --- ⏱️ 起動時アニメーション --- */
-    .opening-spin-hour {
-      animation: openHour 3.0s cubic-bezier(0.25, 1, 0.3, 1) forwards;
-    }
-    .opening-spin-min {
-      animation: openMin 3.0s cubic-bezier(0.25, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes openHour { from { transform: rotate(0deg); } to { transform: rotate(720deg); } }
-    @keyframes openMin { from { transform: rotate(0deg); } to { transform: rotate(8640deg); } }
 
     /* --- 右側格納式サイドバー --- */
     .sidebar {
@@ -223,7 +256,7 @@
       transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
       display: flex;
       flex-direction: column;
-      z-index: 100;
+      z-index: 3000;
       overflow-x: hidden;
     }
 
@@ -388,16 +421,17 @@
     .toggle-sidebar-btn {
       width: 48px; height: 48px; border-radius: 50%;
       background: rgba(0, 0, 0, 0.04); color: var(--primary-color); font-size: 14px; border: 1px solid var(--divider-color);
+      position: relative; z-index: 3010;
     }
     .sidebar.expanded .toggle-sidebar-btn { width: 100%; border-radius: 100px; justify-content: flex-start; padding-left: 20px; gap: 12px; }
 
     /* --- ポップアップ --- */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0, 0, 0, 0.4); display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center;
       z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-overlay.open { display: flex; opacity: 1; pointer-events: auto; }
 
     .modal-window {
       background: white; border-radius: 24px; padding: 24px;
@@ -418,9 +452,21 @@
     .mobile-only-switch { display: none; }
 
     kbd {
-      display: inline-block; padding: 2px 8px; font-size: 13px; font-family: inherit; font-weight: bold; color: #333; background: #fafafa; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 3px 0 #bbb, 0 3px 4px rgba(0,0,0,0.12); bottom: 2px; position: relative; white-space: nowrap; margin: 0 3px;
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 900;
+      color: #111;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.12), inset 0 -1px 0 rgba(0,0,0,0.02);
+      position: relative;
+      white-space: nowrap;
+      margin: 0 6px;
     }
-    kbd.space-key { padding: 2px 32px; }
+    kbd.space-key { padding: 6px 42px; border-radius: 10px; }
 
     /* --- マニュアルスタイル --- */
     .help-tabs { display: flex; background: #eef4fc; padding: 4px; border-radius: 12px; gap: 4px; }
@@ -464,10 +510,10 @@
       .bottom-nav { display: flex; }
       .mobile-only-switch { display: flex; }
       .btn-icon { display: inline-block !important; }
-      .main-container { padding: 4px; padding-right: 4px; padding-bottom: 80px; height: calc(100vh - 64px - 76px); }
-      .responsive-content-box { justify-content: center; }
-      .clock-box { max-height: 48vh; }
-      .question-text { margin-top: 8px; min-height: 10vh; font-size: clamp(20px, 4.5vh, 38px); }
+      .main-container { padding: 0; padding-bottom: 80px; height: 100vh; }
+      .responsive-content-box { justify-content: flex-start; }
+      .clock-box { max-width: 100%; }
+      .question-text { margin-top: 0; min-height: 0; width: 100%; }
       .global-tooltip { display: none !important; }
       .modal-window { transform-origin: calc(100vw - 32px) 32px; }
     }
@@ -492,12 +538,15 @@
 
   <div class="main-container" id="mainContainer">
     <div class="responsive-content-box">
+      <div class="layout-gap"></div>
       <div class="clock-box" id="clockBox">
-        <svg id="clockSvg" width="100%" height="100%" viewBox="0 0 440 440"></svg>
+        <svg id="clockSvg" width="100%" height="100%" viewBox="0 0 440 440" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+      <div class="layout-gap"></div>
       <div class="question-text" id="questionText">
-        <div>ようこそ！</div>
+        <div></div>
       </div>
+      <div class="layout-gap"></div>
     </div>
   </div>
 
@@ -530,7 +579,7 @@
           <div class="switch-fallback-icon">漢</div>
           <div class="real-switch"></div>
         </div>
-        <div class="switch-container active" id="pcSwitchZero" data-tip="00分表示の切り替え">
+        <div class="switch-container" id="pcSwitchZero" data-tip="00分表示の切り替え">
           <span class="switch-label">00分 表示</span>
           <div class="switch-fallback-icon">00</div>
           <div class="real-switch"></div>
@@ -570,15 +619,11 @@
       </div>
       <div class="modal-switch-item mobile-only-switch" id="modalSwitchZero">
         <span class="modal-switch-text" id="modalZeroText">00分 を表示する</span>
-        <div class="switch-container active" id="mobileSwitchZero"><div class="real-switch"></div></div>
+      <div class="switch-container" id="mobileSwitchZero"><div class="real-switch"></div></div>
       </div>
       <div class="modal-switch-item mobile-only-switch" id="modalSwitch24hAns">
         <span class="modal-switch-text" id="modal24hAnsText">答えに24時間表記を併記</span>
         <div class="switch-container" id="mobileSwitch24hAns"><div class="real-switch"></div></div>
-      </div>
-      <div class="modal-switch-item" id="modalSwitchAnimateNext">
-        <span class="modal-switch-text" id="modalAnimateNextText">問題切り替え時のアニメーション</span>
-        <div class="switch-container active" id="switchAnimateNext"><div class="real-switch"></div></div>
       </div>
       <div class="modal-switch-item" id="modalSwitch24hVisual">
         <span class="modal-switch-text">内側に 13〜24時 を表示</span>
@@ -603,22 +648,32 @@
         <div class="help-pane active" id="paneChild">
           <div class="help-section">
             <h4>⏰ なにする アプリ？</h4>
-            <p>時計の はり を ぐるぐる まわしたり、クイズ に こたえたり して、じかん の よみかた を たのしく れんしゅう する アプリ です！</p>
+            <p>とけい の はり を うごかしたり、「いま なんじ なんぷん？」の クイズ に こたえたり して、とけい の よみかた を たのしく れんしゅう する アプリ だよ！</p>
           </div>
           <div class="help-section">
-            <h4>👉 あそびかた</h4>
+            <h4>🟢 クイズの こたえかた</h4>
             <ul>
-              <li><strong>【クイズに ちょうせん！】</strong><br>とけい を みて なんじ なんぷん か わかったら、画面の<strong>「こたえ」</strong>ボタン を おしてね！<br>⭐ パソコン の ひとは、キーボード の <kbd class="space-key">Space</kbd> キー を おすだけでも こたえ が みられるよ！</li>
-              <li><strong>【つぎの もんだい へ】</strong><br>こたえ を みたあとに、もういちどボタンをおすと、あたらしい もんだい に なるよ！</li>
-              <li><strong>【はり を うごかしてみよう】</strong><br>時計の はり（赤や青い部分）を ゆび や マウス で つかんで ぐるぐる まわすことも できるよ！</li>
+              <li><strong>①こたえを かんがえる：</strong>まんなか の とけい を みて、「なんじ なんぷん」か かんがえてね。</li>
+              <li><strong>②「こたえ」ボタン を おす：</strong>みどり色 の 大きい ボタン を おすと、こたえ が でてくるよ。</li>
+              <li><strong>③「つぎへ」ボタン を おす：</strong>こたえ を みたら、こんど は ぐれー色 に かわった 同じ ボタン を もう一回 おしてね。あたらしい もんだい に なるよ！</li>
+              <li>⭐ パソコンの人は、キーボードの <kbd class="space-key">Space</kbd>、<kbd>Enter</kbd>、または <kbd>→</kbd> キーを おしても、おなじことができるよ。</li>
+              <li>⭐ とけいの まる の そと側 を ぽん と おしても、ボタン を おしたのと おなじ になるよ。</li>
             </ul>
           </div>
+          <div class="help-section">
+            <h4>🔴🔵 はりを うごかしてみよう</h4>
+            <p>時計の はり（あかい みじかい はり、あおい ながい はり）は、ゆび や マウス で つかんで くるくる まわす ことが できるよ。じぶんで じかん を つくって、れんしゅう してみてね！</p>
+          </div>
+          <div class="help-section">
+            <h4>🔢 レベルを えらぼう</h4>
+            <p>がめん に ある「1」「2」「3」「4」の ボタン で、あそぶ れべる を えらべるよ。すうじ が おおきい ほど、むずかしく なるよ！</p>
+          </div>
         </div>
-        
+
         <div class="help-pane" id="paneTeacher">
           <div class="help-section">
             <h4>🧭 このアプリについて</h4>
-            <p>子どもたちがアナログ時計の読み方を自主的にステップアップ学習したり、自由に針を動かして「時間の進み方（連動性）」を直感的に理解するためのデジタル知育カードです。</p>
+            <p>子どもたちがアナログ時計の読み方を自主的にステップアップ学習したり、自由に針を動かして「時間の進み方（長針と短針の連動）」を直感的に理解するためのデジタル知育カードです。パソコン・タブレット・スマートフォンのいずれでも利用できます。</p>
           </div>
           <div class="help-section">
             <h4>📊 各レベルの出題ルール</h4>
@@ -633,10 +688,28 @@
                 <tr><td><b>レベル 4</b></td><td>1分刻み（すべての時間）</td><td>完璧な時計の読み方の仕上げ</td></tr>
               </tbody>
             </table>
+            <p style="margin-top:8px; font-size:13px; color:#555;">※ 出題される時（じ）は毎回1〜12の中からランダムに選ばれます。</p>
           </div>
           <div class="help-section">
-            <h4>💡 学習サポートのヒント</h4>
-            <p>画面右上の「歯車マーク」から、文字盤の外側に「05、10...」といった分のヒント数字を出したり、午後の読み方に便利な「13〜24時」の文字を内側に表示させることができます。お子様の習熟度に合わせてオン/オフを切り替えてご活用ください。</p>
+            <h4>🎯 ボタンの使い方・操作方法</h4>
+            <ul>
+              <li><strong>答えボタン（みどり色→ぐれー色に変化）：</strong>1つのボタンが状態に応じて役割を切り替えます。緑のときに押すと正解を表示し、その後グレーに変わって、次に押すと新しい問題に切り替わります。</li>
+              <li><strong>レベルボタン（1～4）：</strong>お子様の習熟度に合わせて選択します。レベルを切り替えると、その時点で新しい問題が出題されます。</li>
+              <li><strong>時計の針をドラッグ：</strong>短針・長針を指やマウスでつまんで自由に回転できます。針を動かすと自動的に「答え表示前」の状態に戻り、答えボタンは緑色に戻ります。</li>
+              <li><strong>時計の外側をクリック／タップ：</strong>時計の円の外側の背景をクリックすると、答えボタンを押したのと同じ動作になります。ボタンを狙いにくいお子様にも便利です。</li>
+              <li><strong>キーボード操作（PC）：</strong> <kbd class="space-key">Space</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd> キー：答え表示・次の問題へ。数字キー <kbd>1</kbd>〜<kbd>4</kbd>：レベル選択。</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h4>💡 表示設定のヒント（画面右上の歯車マーク）</h4>
+            <ul>
+              <li><strong>「漢字表記」：</strong>ひらがな表示（例：なんじ なんぷん？）と漢字表示（例：何時 何分？）を切り替え</li>
+              <li><strong>「00分 表示」：</strong>正時を「12時00分」と表示するか、「12時」と表示するかを切り替え</li>
+              <li><strong>「24時間 表記」：</strong>答えの表示に、午後（13〜24時）の24時間表記を併記</li>
+              <li><strong>「内側に 13〜24時 を表示」：</strong>文字盤の内側に午後の時刻（13〜24）の数字を常時表示</li>
+              <li><strong>「外側に 5分刻み(分) を表示」：</strong>文字盤の外側に、分を読み取るための5分刻みの数字を常時表示</li>
+            </ul>
+            <p>お子様の習熟度に合わせてこれらのオプションを組み合わせることで、より効果的な学習をサポートできます。スマートフォン表示では、画面下部のメニューとこの設定画面から同じ操作ができます。</p>
           </div>
         </div>
       </div>
@@ -645,7 +718,7 @@
   </div>
 
   <div id="globalTooltip" class="global-tooltip"></div>
-
+  
   <script>
     // --- 状態管理 ---
     let currentLevel = 1;
@@ -653,17 +726,13 @@
     let currentMinute = 0;
     let isShowingAnswer = false;
     let useKanji = false;
-    let showZeroMinutes = true;
+    let showZeroMinutes = false;
     let show24hAns = false;
     let show24hVisual = false;
     let showOuterMin = false;
-    let animateNext = true;
-    
     let isDragging = false;
     let activeHand = null;
     let lastMinAngle = 0;
-    let isOpeningAnimation = true;
-    let isTransitioning = false;
 
     // --- DOM要素 ---
     const sidebar = document.getElementById('sidebar');
@@ -675,6 +744,22 @@
     const btnAnsIcon = document.getElementById('btnAnsIcon');
     const btnAnsLabel = document.getElementById('btnAnsLabel');
     const btnAnsMobile = document.getElementById('btnAnsMobile');
+    const header = document.querySelector('header');
+
+    // ヘッダーとサイドバー上ではスペース等のグローバルショートカットを無効にする
+    [header, sidebar].forEach(el => {
+      if (!el) return;
+      // フォーカス可能にしてキーイベントを受け取らせる
+      el.setAttribute('tabindex', '0');
+      // キーイベントは伝播させない
+      el.addEventListener('keydown', (ev) => {
+        if (ev.code === 'Space' || ev.code === 'Enter' || ev.key === 'ArrowRight') {
+          ev.stopPropagation();
+        }
+      });
+      // クリックしたら自分にフォーカスさせる（以後のキーはここで捕捉される）
+      el.addEventListener('mousedown', () => el.focus());
+    });
     
     const pcSwitchLang = document.getElementById('pcSwitchLang');
     const pcSwitchZero = document.getElementById('pcSwitchZero');
@@ -682,7 +767,6 @@
     const mobileSwitchLang = document.getElementById('mobileSwitchLang');
     const mobileSwitchZero = document.getElementById('mobileSwitchZero');
     const mobileSwitch24hAns = document.getElementById('mobileSwitch24hAns');
-    const switchAnimateNext = document.getElementById('switchAnimateNext');
     const switch24hVisual = document.getElementById('switch24hVisual');
     const switchOuterMin = document.getElementById('switchOuterMin');
     
@@ -746,6 +830,14 @@
         sidebar.classList.add('collapsed');
         toggleIcon.textContent = '◀';
       }
+      const mainContainer = document.getElementById('mainContainer');
+      if (mainContainer && window.innerWidth > 768) {
+        mainContainer.style.paddingRight = expand ? '240px' : '72px';
+      }
+      if (typeof adjustLayout === 'function') {
+        adjustLayout();
+        positionQuestionText();
+      }
     }
     btnToggleSidebar.addEventListener('click', () => setSidebarState(sidebar.classList.contains('collapsed')));
 
@@ -783,10 +875,6 @@
     pcSwitch24h.addEventListener('click', sync24hAnsDisplay);
     document.getElementById('modalSwitch24hAns').addEventListener('click', sync24hAnsDisplay);
 
-    document.getElementById('modalSwitchAnimateNext').addEventListener('click', () => {
-      animateNext = !animateNext;
-      switchAnimateNext.classList.toggle('active', animateNext);
-    });
     document.getElementById('modalSwitch24hVisual').addEventListener('click', () => {
       show24hVisual = !show24hVisual;
       switch24hVisual.classList.toggle('active', show24hVisual);
@@ -820,7 +908,6 @@
 
     // --- レベル変更 ---
     function changeLevel(level) {
-      if (isOpeningAnimation) return;
       currentLevel = level;
       document.querySelectorAll('[data-level]').forEach(b => {
         b.classList.toggle('active', parseInt(b.getAttribute('data-level')) === level);
@@ -833,8 +920,6 @@
 
     // --- 出題システム ---
     function nextQuestion() {
-      if (isOpeningAnimation || isTransitioning) return;
-
       isShowingAnswer = false;
       let nextHour = Math.floor(Math.random() * 12) + 1;
       let nextMinute = 0;
@@ -843,62 +928,9 @@
       else if (currentLevel === 3) nextMinute = Math.floor(Math.random() * 12) * 5;
       else nextMinute = Math.floor(Math.random() * 60);
 
-      if (animateNext) {
-        animateClockTransition(nextHour, nextMinute);
-      } else {
-        currentHour = nextHour;
-        currentMinute = nextMinute;
-        updateDisplay();
-      }
-    }
-
-    function animateClockTransition(targetHour, targetMinute) {
-      isTransitioning = true;
-      const duration = 900;
-      const startTime = performance.now();
-
-      const startTotalMinutes = (currentHour % 12) * 60 + currentMinute;
-      let targetTotalMinutes = (targetHour % 12) * 60 + targetMinute;
-
-      if (targetTotalMinutes <= startTotalMinutes) {
-        targetTotalMinutes += 12 * 60;
-      }
-
-      const defaultText = useKanji ? '何時 何分？' : 'なんじ なんぷん？';
-      questionText.innerHTML = `<div>${defaultText}</div>`;
-
-      // 問題切り替え開始時にボタンの表示を初期状態に戻す
-      setAnswerButtonState(false);
-
-      const cx = 220; const cy = 220;
-      const hGroup = document.getElementById('hourHandGroup');
-      const mGroup = document.getElementById('minHandGroup');
-
-      function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        
-        const easeInOutQuint = progress < 0.5 
-          ? 16 * Math.pow(progress, 5) 
-          : 1 - Math.pow(-2 * progress + 2, 5) / 2;
-
-        const currentTotal = startTotalMinutes + (targetTotalMinutes - startTotalMinutes) * easeInOutQuint;
-
-        const currentMinAngle = (currentTotal % 60) * 6;
-        const currentHourAngle = (currentTotal / 60) * 30;
-
-        if (hGroup) hGroup.setAttribute('transform', `rotate(${currentHourAngle} ${cx} ${cy})`);
-        if (mGroup) mGroup.setAttribute('transform', `rotate(${currentMinAngle} ${cx} ${cy})`);
-
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          currentHour = targetHour;
-          currentMinute = targetMinute;
-          isTransitioning = false;
-          updateDisplay();
-        }
-      }
-      requestAnimationFrame(step);
+      currentHour = nextHour;
+      currentMinute = nextMinute;
+      updateDisplay();
     }
 
     // 🎨 【機能拡張】配色・テキスト・格納時のアイコンを連動制御
@@ -929,14 +961,13 @@
     }
 
     function showAnswer() {
-      if (isOpeningAnimation || isTransitioning) return;
       isShowingAnswer = true;
       
       setAnswerButtonState(true); // 🔘 グレー(次へ)状態へ移行
 
       let minStr = '';
       if (currentMinute === 0) {
-        minStr = showZeroMinutes ? (useKanji ? '00分' : '00ぷん') : '';
+        minStr = showZeroMinutes ? (useKanji ? '00分' : '0ふん') : '';
       } else {
         const punList = [0, 1, 3, 4, 6, 8, 10, 30, 40, 50];
         const isPun = punList.includes(currentMinute % 10) || (currentMinute >= 10 && currentMinute < 20 && currentMinute % 10 === 0);
@@ -944,19 +975,20 @@
         minStr = `${currentMinute}${unit}`;
       }
       const hrUnit = useKanji ? '時' : 'じ';
-      
+      const mainText = `${currentHour}${hrUnit} ${minStr}`.trim();
+
       if (show24hAns) {
-        questionText.innerHTML = `
-          <div>${currentHour}${hrUnit} ${minStr}</div>
-          <div class="sub-ans">${currentHour + 12}${hrUnit} ${minStr}</div>
-        `;
+        const subText = `${currentHour + 12}${hrUnit} ${minStr}`.trim();
+        questionText.innerHTML = `<div>${mainText} <span class="sub-ans">(${subText})</span></div>`;
       } else {
-        questionText.innerHTML = `<div>${currentHour}${hrUnit} ${minStr}</div>`;
+        questionText.innerHTML = `<div>${mainText}</div>`;
       }
+
+      // 文字内容が変わったので、文字サイズ・折り返しをこの時点で必ず再計算する
+      positionQuestionText();
     }
 
     function updateDisplay() {
-      if (isOpeningAnimation || isTransitioning) return;
       if (isShowingAnswer) {
         showAnswer();
       } else {
@@ -964,10 +996,11 @@
         setAnswerButtonState(false); // 🟢 緑(こたえ)状態へ移行
       }
       renderClockHands();
+      // テキスト位置を更新して常に見えるようにする
+      positionQuestionText();
     }
 
     function handleAnswerClick() {
-      if (isOpeningAnimation || isTransitioning) return;
       if (!isShowingAnswer) showAnswer();
       else nextQuestion();
     }
@@ -975,8 +1008,12 @@
     btnAnsMobile.addEventListener('click', handleAnswerClick);
 
     window.addEventListener('keydown', (e) => {
-      if (isOpeningAnimation || isTransitioning) return;
-      if (e.code === 'Space') { e.preventDefault(); handleAnswerClick(); }
+      // 無効にすべきインタラクティブ領域内からのキーは無視
+      const tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('header, .sidebar')) return;
+      if (tgt && (['INPUT','TEXTAREA','SELECT','BUTTON'].includes(tgt.tagName) || tgt.isContentEditable)) return;
+
+      if (e.code === 'Space' || e.code === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); handleAnswerClick(); }
       else if (['1','2','3','4'].includes(e.key)) changeLevel(parseInt(e.key));
     });
 
@@ -1046,11 +1083,6 @@
       hourAnimWrapper.style.transformOrigin = `${cx}px ${cy}px`;
       minAnimWrapper.style.transformOrigin = `${cx}px ${cy}px`;
 
-      if (isOpeningAnimation) {
-        hourAnimWrapper.classList.add('opening-spin-hour');
-        minAnimWrapper.classList.add('opening-spin-min');
-      }
-
       const hourGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       hourGroup.id = 'hourHandGroup'; hourGroup.style.cursor = 'pointer';
       hourGroup.innerHTML = `
@@ -1076,11 +1108,13 @@
       minGroup.addEventListener('mousedown', (e) => startDrag(e, 'min'));
       hourGroup.addEventListener('touchstart', (e) => startDrag(e, 'hour'));
       minGroup.addEventListener('touchstart', (e) => startDrag(e, 'min'));
+
+      // 文字位置を調整（SVG を生成した直後に実行）
+      positionQuestionText();
     }
 
     // --- 針の描画更新 ---
     function renderClockHands() {
-      if (isOpeningAnimation || isTransitioning) return;
       const cx = 220; const cy = 220;
       const minAngle = currentMinute * 6;
       const hourAngle = (currentHour % 12) * 30 + currentMinute * 0.5;
@@ -1088,9 +1122,76 @@
       document.getElementById('minHandGroup')?.setAttribute('transform', `rotate(${minAngle} ${cx} ${cy})`);
     }
 
+    // --- 問題テキストのサイズと一列表示の調整 ---
+    function positionQuestionText() {
+      const svgEl = document.getElementById('clockSvg');
+      const q = document.getElementById('questionText');
+      if (!svgEl || !q) return;
+      const face = svgEl.querySelector('circle');
+      let rect = face ? face.getBoundingClientRect() : svgEl.getBoundingClientRect();
+      
+      // 異常値ガード：サイズが確定していない描画前のタイミングでは位置調整をスキップ
+      if (rect.height === 0 || rect.width === 0) return;
+
+      const bottomNav = document.getElementById('bottomNav');
+      const reservedBottom = (bottomNav && window.getComputedStyle(bottomNav).display !== 'none') ? bottomNav.offsetHeight + 8 : 8;
+
+      const header = document.querySelector('header');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarVisible = sidebar && window.getComputedStyle(sidebar).display !== 'none';
+      const sidebarRect = sidebarVisible ? sidebar.getBoundingClientRect() : {left: window.innerWidth};
+      const headerRect = header ? header.getBoundingClientRect() : {bottom:64};
+      const available = Math.max(0, window.innerHeight - headerRect.bottom - reservedBottom);
+
+      const targetGap = window.innerWidth <= 768 ? 8 : 12;
+      
+      // 文字表示領域は六等分した下 1/6 の中央に固定する
+      let areaHeight = Math.floor(available / 6 - 2 * targetGap);
+      if (areaHeight < 24) {
+        areaHeight = 24; // 最小高さを保証
+      }
+
+      // 幅は時計中心を基準に、サイドバーにかぶらない最大幅にする
+      const clockCenter = rect.left + rect.width / 2;
+      const maxSideSpace = Math.min(clockCenter - 16, (sidebarRect.left ? sidebarRect.left : window.innerWidth) - 16 - clockCenter);
+      const maxWidth = Math.max(160, Math.floor(2 * maxSideSpace));
+      const fixedWidth = Math.min(maxWidth, Math.max(220, Math.floor(rect.width + 80)));
+
+      // 問題が切り替わっても幅を変えず、時計とテキストのレイアウトを固定する
+      // 24時間表記も含め、常に1行表示（折り返さない）で統一する
+      q.style.width = fixedWidth + 'px';
+      q.style.maxWidth = fixedWidth + 'px';
+      q.style.whiteSpace = 'nowrap';
+
+      q.style.overflow = 'hidden';
+      q.style.border = '3px solid rgba(0,120,255,0.7)';
+      q.style.borderRadius = '8px';
+
+      // フォントは領域内で可能な限り大きくする（初期値を高めに設定）
+      let fontSize = Math.floor(areaHeight * 0.75);
+      fontSize = Math.max(12, Math.min(220, fontSize));
+      q.style.fontSize = fontSize + 'px';
+      q.style.lineHeight = '1.0';
+      q.style.fontWeight = '900';
+      q.style.color = '#041d25';
+      q.style.textShadow = '0 6px 20px rgba(0,0,0,0.28)';
+
+      // q の高さ・幅がエリアに収まるようにフォントサイズを縮める
+      // ※ 比較対象は q.clientHeight / q.clientWidth（実際に見える内側のサイズ）にする。
+      //   枠線(border)分のサイズがあるため、外枠のサイズ（areaHeight や style.width）と
+      //   そのまま比べると、境界線の分だけ判定がずれ、文字が数px はみ出したまま
+      //   「収まった」と誤判定してしまう。
+      while (true) {
+        const fitsHeight = q.scrollHeight <= q.clientHeight;
+        const fitsWidth = q.scrollWidth <= q.clientWidth;
+        if ((fitsHeight && fitsWidth) || fontSize <= 12) break;
+        fontSize = Math.max(12, fontSize - 1);
+        q.style.fontSize = fontSize + 'px';
+      }
+    }
+
     // --- ドラッグ制御 ---
     function startDrag(e, hand) {
-      if (isOpeningAnimation || isTransitioning) return;
       e.preventDefault();
       isDragging = true; activeHand = hand;
       if (isShowingAnswer) {
@@ -1144,28 +1245,230 @@
 
     // --- アプリ初期化 ---
     setSidebarState(true);
-    setupClockVisuals();
     initTooltipEvents();
 
-    setTimeout(() => {
-      const wrappers = svg.querySelectorAll('.opening-spin-hour, .opening-spin-min');
-      wrappers.forEach(w => {
-        w.classList.remove('opening-spin-hour', 'opening-spin-min');
-        w.style.transform = '';
+    // --- デバッグオーバーレイ更新関数 ---
+    function updateDebugOverlay() {
+      const svg = document.getElementById('debugSvg');
+      if (!svg) return;
+      const header = document.querySelector('header');
+      const sidebar = document.getElementById('sidebar');
+      const clockSvg = document.getElementById('clockSvg');
+      const bottomNav = document.getElementById('bottomNav');
+      const w = window.innerWidth; const h = window.innerHeight;
+      const headerRect = header ? header.getBoundingClientRect() : {left:0,top:0,width:0,height:0};
+      const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : {left:w,top:0,width:0,height:0};
+      // 時計の実要素（文字盤）を優先して取得して中心・半径を決定する
+      let cx = w / 2, cy = h / 2, r = Math.min(w, h) / 4;
+      if (clockSvg) {
+        const face = clockSvg.querySelector('circle');
+        if (face) {
+          const faceRect = face.getBoundingClientRect();
+          cx = faceRect.left + faceRect.width / 2;
+          cy = faceRect.top + faceRect.height / 2;
+          r = Math.min(faceRect.width, faceRect.height) / 2;
+        } else {
+          const clockRect = clockSvg.getBoundingClientRect();
+          cx = clockRect.left + clockRect.width / 2;
+          cy = clockRect.top + clockRect.height / 2;
+          const scale = clockRect.width / 440;
+          r = 170 * scale;
+        }
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <mask id="maskClick">
+            <rect x="0" y="0" width="${w}" height="${h}" fill="white" />
+            <rect x="${headerRect.left}" y="${headerRect.top}" width="${headerRect.width}" height="${headerRect.height}" fill="black" />
+            <rect x="${sidebarRect.left}" y="${sidebarRect.top}" width="${sidebarRect.width}" height="${sidebarRect.height}" fill="black" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="black" />
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="${w}" height="${h}" fill="rgba(255,80,80,0.18)" mask="url(#maskClick)" />
+        <!-- Outline for circle -->
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="red" stroke-width="2" stroke-dasharray="6 4" />
+        <!-- Outline for header and sidebar (non-clickable holes) -->
+        <rect x="${headerRect.left}" y="${headerRect.top}" width="${headerRect.width}" height="${headerRect.height}" fill="none" stroke="#ff4444" stroke-width="2" />
+        <rect x="${sidebarRect.left}" y="${sidebarRect.top}" width="${sidebarRect.width}" height="${sidebarRect.height}" fill="none" stroke="#ff4444" stroke-width="2" />
+      `;
+    }
+
+    // 初期表示更新
+
+    currentHour = 12;
+    currentMinute = 0;
+
+    // --- レイアウト調整: SVG 高さを利用可能領域に合わせる ---
+    function adjustLayout() {
+      const svgEl = document.getElementById('clockSvg');
+      const clockBox = document.getElementById('clockBox');
+      const q = document.getElementById('questionText');
+      const header = document.querySelector('header');
+      const bottomNav = document.getElementById('bottomNav');
+      const reservedBottom = (bottomNav && window.getComputedStyle(bottomNav).display !== 'none') ? bottomNav.offsetHeight + 8 : 8;
+      const headerRect = header ? header.getBoundingClientRect() : {bottom:64};
+      const available = Math.max(0, window.innerHeight - headerRect.bottom - reservedBottom);
+      
+      const targetGap = window.innerWidth <= 768 ? 8 : 12;
+      
+      // 1. 各Gapの高さ設定
+      document.querySelectorAll('.layout-gap').forEach(gapEl => {
+        gapEl.style.display = 'none';
       });
       
-      isOpeningAnimation = false;
-      currentHour = 12;
-      currentMinute = 0;
-      
-      updateDisplay();
-    }, 3000);
+      const unitHeight = available / 6;
+      const clockAreaHeight = unitHeight * 5;
+      const desiredFaceHeight = clockAreaHeight * 12 / 15; // 円の直径をエリアの8割にする
+      const clockCenterY = clockAreaHeight / 2; // 上5/6エリアのちょうど真ん中
 
-    window.addEventListener('resize', () => {
-      if (isOpeningAnimation) return;
+      // 2. 文字表示領域は下 1/6 の中央に固定する
+      let areaHeight = Math.floor(unitHeight - 2 * targetGap);
+      if (areaHeight < 24) {
+        areaHeight = 24;
+      }
+      if (q) {
+        q.style.height = areaHeight + 'px';
+        q.style.maxHeight = areaHeight + 'px';
+        q.style.flex = '0 0 auto';
+        q.style.top = Math.floor(unitHeight * 5 + (unitHeight - areaHeight) / 2) + 'px';
+      }
+      
+      // 3. 時計の見えている円の中心が、上 5/6 エリアのちょうど真ん中に来るよう固定する
+      let maxClockHeight = Math.floor(desiredFaceHeight * 440 / 340);
+      if (maxClockHeight < 120) {
+        maxClockHeight = 120;
+      }
+
+      // viewBoxが正方形(440x440)なので、横幅より高さの方が大きいとSVGが横幅基準で
+      // 縮小表示され、時計が枠より小さく見えてしまう。横幅を超えないように制限する。
+      // ※ DOMの現在幅は、後段で更新するサイドバー分の余白(padding-right)がまだ
+      //   古い値のままのことがある（PC⇔スマホ境界をまたぐ瞬間など）ため、
+      //   実測せずここで直接計算する。
+      const reservedRight = window.innerWidth <= 768 ? 0 : (sidebar && sidebar.classList.contains('expanded') ? 240 : 72);
+      const availableWidth = Math.max(0, window.innerWidth - reservedRight);
+      if (availableWidth > 0 && maxClockHeight > availableWidth) {
+        maxClockHeight = Math.floor(availableWidth);
+      }
+
+      // 最終的なサイズが決まった後に、中心がずれないよう配置位置を算出する
+      let clockTop = Math.floor(clockCenterY - maxClockHeight / 2);
+
+      if (svgEl) {
+        svgEl.style.height = maxClockHeight + 'px';
+        svgEl.style.width = '100%';
+      }
+      if (clockBox) {
+        clockBox.style.top = clockTop + 'px';
+        clockBox.style.height = maxClockHeight + 'px';
+        clockBox.style.flex = '0 0 auto';
+      }
+
+      const mainContainer = document.getElementById('mainContainer');
+      if (mainContainer) {
+        mainContainer.style.paddingTop = headerRect.bottom + 'px';
+        mainContainer.style.paddingBottom = reservedBottom + 'px';
+        mainContainer.style.paddingRight = reservedRight + 'px';
+      }
+      
+      // 4. 六等分線の描画 (ヘッダーと下部ナビを除く領域 available を6等分)
+      const sixGrid = document.getElementById('sixGrid');
+      if (sixGrid) {
+        sixGrid.style.top = headerRect.bottom + 'px';
+        sixGrid.style.height = available + 'px';
+        sixGrid.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const line = document.createElement('div');
+          line.style.position = 'absolute';
+          line.style.top = (available * i / 6) + 'px';
+          line.style.left = '0';
+          line.style.width = '100%';
+          line.style.height = '1px';
+          line.style.borderTop = '2px dashed rgba(0, 97, 164, 0.28)'; // 視認性の良いダッシュ破線
+          sixGrid.appendChild(line);
+        }
+      }
+    }
+
+    let hasInitialized = false;
+
+    // 初期描画と配置
+    function initApp() {
+      if (hasInitialized) {
+        adjustLayout();
+        positionQuestionText();
+        return;
+      }
+      hasInitialized = true;
+      adjustLayout();
       setupClockVisuals();
       renderClockHands();
+      updateDisplay();
+      positionQuestionText();
+      updateDebugOverlay();
+      document.body.classList.add('app-ready');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+    window.addEventListener('load', initApp);
+
+    // イベントで再作成
+    window.addEventListener('resize', () => { adjustLayout(); setupClockVisuals(); renderClockHands(); positionQuestionText(); updateDebugOverlay(); });
+    window.addEventListener('scroll', () => updateDebugOverlay());
+
+    // そして各表示更新後にも更新する
+    const origUpdateDisplay = updateDisplay;
+    updateDisplay = function() { origUpdateDisplay(); positionQuestionText(); updateDebugOverlay(); };
+
+    // 針アニメ再描画時にも更新
+    const origRenderClockHands = renderClockHands;
+    renderClockHands = function() { origRenderClockHands(); updateDebugOverlay(); };
+
+
+    // --- 背景クリックでスペースキーと同等の操作 ---
+    document.addEventListener('click', (e) => {
+      const tgt = e.target;
+      // ヘッダー、サイドバーは無視
+      if (tgt.closest('header') || tgt.closest('#sidebar')) return;
+      // モーダルやボタンなどのインタラクティブ要素も無視
+      if (tgt.closest('button, a, input, .modal-window, .switch-container, .real-switch, .menu-btn, .btn-header')) return;
+
+      // 時計の丸い領域内をクリックした場合は無視（丸の外側なら反応）
+      let insideClock = false;
+      const svg = document.getElementById('clockSvg');
+      if (svg) {
+        const face = svg.querySelector('circle');
+        if (face) {
+          const faceRect = face.getBoundingClientRect();
+          const cx = faceRect.left + faceRect.width / 2;
+          const cy = faceRect.top + faceRect.height / 2;
+          const r = Math.min(faceRect.width, faceRect.height) / 2;
+          const dx = e.clientX - cx; const dy = e.clientY - cy;
+          insideClock = (dx*dx + dy*dy) <= (r * r);
+        } else {
+          const rect = svg.getBoundingClientRect();
+          const clickX = e.clientX; const clickY = e.clientY;
+          const scale = rect.width / 440; // viewBox 440x440
+          const cx = rect.left + 220 * scale; const cy = rect.top + 220 * scale; const r = 170 * scale;
+          const distSq = Math.pow(clickX - cx, 2) + Math.pow(clickY - cy, 2);
+          insideClock = distSq <= r * r;
+        }
+      }
+      if (insideClock) return;
+
+      handleAnswerClick();
+    });
+
+    window.addEventListener('resize', () => {
+      setupClockVisuals();
+      renderClockHands();
+      positionQuestionText();
     });
   </script>
+  <div id="sixGrid" style="position: fixed; left: 0; width: 100%; pointer-events: none; z-index: 2;"></div>
 </body>
 </html>

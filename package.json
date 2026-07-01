@@ -1,0 +1,23 @@
+{
+  "name": "clock_flashcards",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ikedia7/Clock_Flash_cards.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ikedia7/Clock_Flash_cards/issues"
+  },
+  "homepage": "https://github.com/Ikedia7/Clock_Flash_cards#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.61.0",
+    "@types/node": "^26.0.0"
+  }
+}
